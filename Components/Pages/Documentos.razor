@@ -1,0 +1,169 @@
+@page "/documentos"
+
+@using blazorapp
+@using blazorapp.Services
+@using Microsoft.Extensions.Logging
+
+@inject MovimientoService MovimientoService
+@inject ILogger<Documentos> Logger
+
+<!-- Página para mostrar y buscar documentos obtenidos desde la API. -->
+<div class="container-fluid px-0">
+    <div class="card shadow-sm border-0 rounded-4 documentos-card">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1">📄 Documentos</h3>
+                    <p class="text-muted mb-0">Consulta y filtra los documentos disponibles.</p>
+                </div>
+                <button class="btn btn-outline-primary rounded-pill px-3" @onclick="RecargarAsync" disabled="@cargando">
+                    <span class="me-2">↻</span>Recargar
+                </button>
+            </div>
+
+            @if (cargando)
+            {
+                <div class="d-flex flex-column align-items-center justify-content-center py-5">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                    <p class="text-muted mb-0">Cargando documentos...</p>
+                </div>
+            }
+            else if (!string.IsNullOrEmpty(error))
+            {
+                <div class="alert alert-danger rounded-4" role="alert">
+                    <div class="fw-semibold">No se pudieron cargar los documentos.</div>
+                    <div class="small mt-1">@error</div>
+                </div>
+            }
+            else
+            {
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-4">
+                        <div class="border rounded-4 p-3 h-100 bg-white shadow-sm">
+                            <div class="text-muted small">Total documentos</div>
+                            <div class="fs-4 fw-bold">@TotalDocumentos</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="border rounded-4 p-3 h-100 bg-white shadow-sm">
+                            <div class="text-muted small">Activos</div>
+                            <div class="fs-4 fw-bold text-success">@TotalActivos</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="border rounded-4 p-3 h-100 bg-white shadow-sm">
+                            <div class="text-muted small">Inactivos</div>
+                            <div class="fs-4 fw-bold text-danger">@TotalInactivos</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group mb-3 shadow-sm">
+                    <span class="input-group-text bg-white border-end-0">🔎</span>
+                                      <input type="text" class="form-control border-start-0"
+                                          placeholder="Buscar por código o descripción"
+                                          @bind="buscar"
+                                          @bind:event="oninput" />
+                </div>
+
+                @if (Filtrados.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0 documentos-table">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Descripción</th>
+                                    <th>Activa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Filtrados)
+                                {
+                                    <tr>
+                                        <td>@item.Codigo</td>
+                                        <td>@item.Descripcion</td>
+                                        <td>
+                                            @if (item.VActiva)
+                                            {
+                                                <span class="badge rounded-pill bg-success-subtle text-success-emphasis px-3 py-2">✅ Activa</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis px-3 py-2">❌ Inactiva</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-light rounded-4 border text-center py-4">
+                        No se encontraron documentos con esa búsqueda.
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@code{
+    private List<Movimiento> movimientos = new();
+
+    private string buscar = "";
+
+    private bool cargando = true;
+
+    private string error = "";
+
+    private int TotalDocumentos => movimientos.Count;
+
+    private int TotalActivos => movimientos.Count(x => x.VActiva);
+
+    private int TotalInactivos => movimientos.Count - TotalActivos;
+
+    private IEnumerable<Movimiento> Filtrados =>
+        movimientos.Where(x =>
+            string.IsNullOrWhiteSpace(buscar)
+            || x.Descripcion.Contains(buscar, StringComparison.OrdinalIgnoreCase)
+            || x.Codigo.ToString().Contains(buscar, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarMovimientosAsync();
+    }
+
+    private async Task RecargarAsync()
+    {
+        await CargarMovimientosAsync();
+    }
+
+    private async Task CargarMovimientosAsync()
+    {
+        cargando = true;
+        error = string.Empty;
+
+        try
+        {
+            movimientos = await MovimientoService.ObtenerMovimientosAsync();
+        }
+        catch (Exception ex)
+        {
+            error = "Inténtalo de nuevo en unos segundos.";
+            Logger.LogError(ex, "Error al cargar los documentos desde la API.");
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    
+}
+
+ 

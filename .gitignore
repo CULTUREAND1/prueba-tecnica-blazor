@@ -1,0 +1,54 @@
+# Build Folders
+/bin/
+/obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Logs and databases
+*.log
+*.tlog
+*.ndp.log
+*.sql
+*.sqlite
+*.db
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+~$*
+
+# Visual Studio Code
+.vscode/
+
+# Rider
+.idea/
+*.sln.iml
+
+# Publish output
+/publish/
+
+# npm
+node_modules/
+
+# Resharper
+_ReSharper*/
+*.DotSettings.user
+
+# Others
+*.vsconfig
+*.lock.json
+
+# ASP.NET
+App_Data/
+
+# User secrets
+secrets.json
